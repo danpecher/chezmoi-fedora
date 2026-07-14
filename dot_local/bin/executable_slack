@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec flatpak run app.zen_browser.zen --new-window https://app.slack.com/client

@@ -1,0 +1,57 @@
+[user]
+    name = {{ .name | quote }}
+    email = {{ .email | quote }}
+
+[init]
+    defaultBranch = main
+
+[core]
+    editor = nvim
+    pager = delta
+    excludesfile = ~/.gitignore_global
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    dark = true
+    line-numbers = true
+
+[pull]
+    rebase = true
+
+[push]
+    default = current
+    autoSetupRemote = true
+
+[fetch]
+    prune = true
+
+[rebase]
+    autoStash = true
+
+[merge]
+    conflictstyle = zdiff3
+
+[diff]
+    colorMoved = default
+
+[alias]
+    st = status -sb
+    ci = commit
+    ca = commit --amend
+    br = branch
+    co = checkout
+    sw = switch
+    lg = log --oneline --graph --decorate
+    df = diff
+    dc = diff --cached
+
+[url "git@github.com:"]
+    insteadOf = https://github.com/
+
+{{ if .github_username -}}
+[github]
+    user = {{ .github_username | quote }}
+{{- end }}

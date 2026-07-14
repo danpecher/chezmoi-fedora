@@ -1,0 +1,28 @@
+[settings]
+auto_install = true
+verbose = false
+
+[tools]
+node = "lts"
+python = "3.14"
+java = "temurin-21"
+pnpm = "latest"
+
+# Portable user tools that are either absent from Fedora or move quickly.
+"aqua:starship/starship" = "latest"
+"aqua:jesseduffield/lazygit" = "latest"
+"aqua:dandavison/delta" = "latest"
+"aqua:mikefarah/yq" = "latest"
+"aqua:ducaale/xh" = "latest"
+
+[env]
+EDITOR = "nvim"
+VISUAL = "nvim"
+PAGER = "less"
+LESS = "-R"
+LANG = "en_US.UTF-8"
+NODE_OPTIONS = "--max-old-space-size=4096"
+PYTHONDONTWRITEBYTECODE = "1"
+PIP_REQUIRE_VIRTUALENV = "true"
+GOPATH = "{{env.HOME}}/go"
+GOBIN = "{{env.HOME}}/go/bin"

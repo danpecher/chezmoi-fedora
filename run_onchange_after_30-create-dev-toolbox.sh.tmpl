@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! podman container exists dev; then
+    toolbox create --distro fedora --release 44 dev
+fi
+
+toolbox run --container dev sudo dnf5 install -y dnf5-plugins
+toolbox run --container dev sudo dnf5 copr enable -y jdxcode/mise
+toolbox run --container dev sudo dnf5 copr enable -y lihaohong/yazi
+toolbox run --container dev sudo dnf5 install -y \
+    gcc gcc-c++ clang make cmake pkgconf-pkg-config \
+    openssl-devel libffi-devel zlib-ng-compat-devel \
+    git git-lfs gh openssh-clients \
+    neovim tmux zsh zsh-autosuggestions zsh-syntax-highlighting \
+    ripgrep fd-find fzf bat eza zoxide trash-cli yazi wl-clipboard \
+    mise

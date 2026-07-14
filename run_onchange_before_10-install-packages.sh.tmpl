@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source /etc/os-release
+if [[ "${ID:-}" != "fedora" ]]; then
+    printf 'This chezmoi source requires Fedora.\n' >&2
+    exit 1
+fi
+
+sudo dnf5 upgrade --refresh -y
+sudo dnf5 install -y dnf5-plugins
+
+sudo dnf5 copr enable -y jdxcode/mise
+sudo dnf5 copr enable -y quadratech188/vicinae
+sudo dnf5 copr enable -y lihaohong/yazi
+
+sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc
+sudo tee /etc/yum.repos.d/vscode.repo >/dev/null <<'EOF'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+autorefresh=1
+type=rpm-md
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+EOF
+
+sudo dnf5 install -y \
+    sway sway-config-fedora swayidle swaylock \
+    waybar mako foot vicinae yazi \
+    greetd tuigreet \
+    xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr \
+    xdg-user-dirs xdg-utils \
+    network-manager-applet lxpolkit \
+    wl-clipboard grim slurp \
+    pipewire pipewire-pulseaudio pipewire-utils wireplumber pavucontrol \
+    spice-vdagent qemu-guest-agent \
+    podman podman-compose toolbox \
+    flatpak \
+    zsh zsh-autosuggestions zsh-syntax-highlighting \
+    git git-lfs gh openssh-clients chezmoi mise \
+    neovim tmux code \
+    curl wget2-wget aria2 jq \
+    ripgrep fd-find fzf bat eza zoxide duf \
+    htop trash-cli tree cloc \
+    file poppler-utils less rsync tar unzip \
+    age gnupg2 util-linux \
+    glibc-langpack-en \
+    cascadia-code-nf-fonts google-noto-color-emoji-fonts
+
+sudo flatpak remote-add --if-not-exists \
+    flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install -y flathub app.zen_browser.zen
+
+sudo install -d -m 0755 /etc/greetd
+sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --cmd sway"
+user = "greeter"
+EOF
+
+sudo systemctl enable greetd.service
+sudo systemctl enable fstrim.timer
+sudo systemctl enable qemu-guest-agent.service
+sudo systemctl set-default graphical.target
+
+if [[ "${SHELL:-}" != */zsh ]]; then
+    zsh_path="$(command -v zsh)"
+    if grep -Fxq "$zsh_path" /etc/shells; then
+        chsh -s "$zsh_path"
+    else
+        printf 'zsh is not listed in /etc/shells; default shell unchanged.\n' >&2
+    fi
+fi

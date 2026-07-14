@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+api='https://data.services.jetbrains.com/products/releases?code=IIU&latest=true&type=release'
+metadata="$(curl --fail --silent --show-error --location "$api")"
+version="$(jq -r '.IIU[0].version // empty' <<<"$metadata")"
+archive_url="$(jq -r '.IIU[0].downloads.linuxARM64.link // empty' <<<"$metadata")"
+checksum_url="$(jq -r '.IIU[0].downloads.linuxARM64.checksumLink // empty' <<<"$metadata")"
+
+if [[ ! "$version" =~ ^[0-9]{4}\.[0-9]+(\.[0-9]+)?$ ]] ||
+   [[ "$archive_url" != https://download.jetbrains.com/* ]] ||
+   [[ "$checksum_url" != https://download.jetbrains.com/* ]]; then
+    printf 'JetBrains release metadata was incomplete or unexpected.\n' >&2
+    exit 1
+fi
+
+install_root="$HOME/.local/opt"
+target="$install_root/intellij-idea-$version"
+current="$install_root/intellij-idea"
+manifest="$HOME/.config/jetbrains/intellij-plugins.txt"
+mkdir -p "$install_root" "$HOME/.local/bin"
+
+if [[ ! -x "$target/bin/idea.sh" ]]; then
+    tmp_dir="$(mktemp -d "$install_root/.idea-update.XXXXXX")"
+    trap 'rm -rf -- "$tmp_dir"' EXIT
+    archive="$tmp_dir/idea.tar.gz"
+    stage="$tmp_dir/extracted"
+    mkdir -p "$stage"
+
+    curl --fail --location --output "$archive" "$archive_url"
+    expected="$(curl --fail --silent --show-error --location "$checksum_url" | awk '{print $1}')"
+    actual="$(sha256sum "$archive" | awk '{print $1}')"
+    if [[ -z "$expected" || "$actual" != "$expected" ]]; then
+        printf 'IntelliJ IDEA checksum verification failed.\n' >&2
+        exit 1
+    fi
+
+    tar -xzf "$archive" -C "$stage" --strip-components=1
+    mv "$stage" "$target"
+fi
+
+previous="$(readlink -f "$current" 2>/dev/null || true)"
+ln -sfn "$target" "$current"
+ln -sfn "$current/bin/idea.sh" "$HOME/.local/bin/idea"
+
+if [[ -r "$manifest" ]]; then
+    mapfile -t plugins < <(sed '/^[[:space:]]*\($\|#\)/d' "$manifest")
+    if (( ${#plugins[@]} > 0 )); then
+        "$target/bin/idea.sh" installPlugins "${plugins[@]}" ||
+            printf 'Warning: one or more IntelliJ plugins failed to install.\n' >&2
+    fi
+fi
+
+case "$previous" in
+    "$install_root"/intellij-idea-*)
+        if [[ "$previous" != "$target" && -d "$previous" ]]; then
+            rm -rf -- "$previous"
+        fi
+        ;;
+esac

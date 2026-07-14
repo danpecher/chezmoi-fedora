@@ -1,0 +1,53 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "Cascadia Code NF";
+  font-size: 11px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #1a1b26;
+  color: #c0caf5;
+}
+
+#workspaces button {
+  padding: 0 9px;
+  color: #a9b1d6;
+  background: transparent;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+  color: #1a1b26;
+  background: #7aa2f7;
+}
+
+#workspaces button.urgent {
+  color: #1a1b26;
+  background: #f7768e;
+}
+
+#mode {
+  padding: 0 10px;
+  color: #1a1b26;
+  background: #e0af68;
+}
+
+#window {
+  color: #a9b1d6;
+}
+
+#cpu,
+#memory,
+#network,
+#pulseaudio,
+#clock,
+#tray {
+  padding: 0 8px;
+}
+
+#network.disconnected,
+#pulseaudio.muted {
+  color: #f7768e;
+}

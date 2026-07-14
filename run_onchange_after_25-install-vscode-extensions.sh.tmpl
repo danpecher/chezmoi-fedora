@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Re-run whenever the managed extension manifest changes.
+# {{ include "dot_config/vscode/extensions.txt" | sha256sum }}
+
+manifest="$HOME/.config/vscode/extensions.txt"
+while IFS= read -r extension; do
+    [[ -z "$extension" || "$extension" == \#* ]] && continue
+    if ! code --install-extension "$extension"; then
+        printf 'Warning: VS Code extension failed to install: %s\n' "$extension" >&2
+    fi
+done < "$manifest"

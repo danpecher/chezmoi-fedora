@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Re-run whenever the managed mise configuration changes.
+# {{ include "dot_config/mise/config.toml" | sha256sum }}
+mise install --yes
+
+# Gradle recognizes mise's Java installations through its asdf discovery path.
+mkdir -p "$HOME/.asdf/installs"
+ln -sfn "$HOME/.local/share/mise/installs/java" "$HOME/.asdf/installs/java"

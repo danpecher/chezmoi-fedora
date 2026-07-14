@@ -1,0 +1,4 @@
+IdeaVIM
+org.jetbrains.IdeaVim-EasyMotion
+kotest-plugin-intellij
+com.anthropic.code.plugin

@@ -1,0 +1,117 @@
+include /etc/sway/config.d/*
+
+set $mod Mod4
+set $hyper Ctrl+Mod1+Mod4+Shift
+set $term foot
+
+set $ws_web Web
+set $ws_code Code
+set $ws_files Files
+set $ws_extra Extra
+set $ws_git Git
+set $ws_term Terminal
+
+font pango:Cascadia Code NF 10
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 8
+gaps outer 0
+smart_gaps on
+focus_follows_mouse yes
+mouse_warping container
+
+client.focused          #7aa2f7 #7aa2f7 #1a1b26 #7aa2f7 #7aa2f7
+client.focused_inactive #414868 #414868 #c0caf5 #414868 #414868
+client.unfocused        #24283b #24283b #a9b1d6 #24283b #24283b
+client.urgent           #f7768e #f7768e #1a1b26 #f7768e #f7768e
+
+# Core applications
+bindsym $mod+Return exec $term
+bindsym $mod+space exec vicinae toggle
+bindsym $mod+e exec foot --app-id=yazi yazi
+bindsym $mod+g exec foot --app-id=lazygit lazygit
+bindsym $mod+b exec flatpak run app.zen_browser.zen
+bindsym $mod+c exec code
+bindsym $mod+i exec idea
+bindsym $mod+s exec slack
+bindsym $mod+Shift+q kill
+
+# Directional focus: matches the host Kanata Hyper layer.
+bindsym $hyper+h focus left
+bindsym $hyper+j focus down
+bindsym $hyper+k focus up
+bindsym $hyper+l focus right
+
+# Move windows
+bindsym Mod1+Shift+h move left
+bindsym Mod1+Shift+j move down
+bindsym Mod1+Shift+k move up
+bindsym Mod1+Shift+l move right
+
+# Layout and size
+bindsym Mod1+slash layout toggle split
+bindsym Mod1+comma layout toggle tabbed stacking
+bindsym Mod1+Shift+f fullscreen toggle
+bindsym Mod1+minus resize shrink width 50 px
+bindsym Mod1+equal resize grow width 50 px
+bindsym $mod+f floating toggle
+
+# Named workspaces
+bindsym $hyper+u workspace $ws_web
+bindsym $hyper+i workspace $ws_code
+bindsym $hyper+m workspace $ws_files
+bindsym $hyper+n workspace $ws_extra
+bindsym $hyper+o workspace $ws_git
+bindsym $hyper+t workspace $ws_term
+
+bindsym Mod1+u move container to workspace $ws_web; workspace $ws_web
+bindsym Mod1+i move container to workspace $ws_code; workspace $ws_code
+bindsym Mod1+m move container to workspace $ws_files; workspace $ws_files
+bindsym Mod1+n move container to workspace $ws_extra; workspace $ws_extra
+bindsym Mod1+o move container to workspace $ws_git; workspace $ws_git
+bindsym Mod1+t move container to workspace $ws_term; workspace $ws_term
+
+bindsym Mod1+Tab workspace back_and_forth
+bindsym Mod1+Shift+Tab move workspace to output next
+
+# Screenshots and media
+bindsym Print exec grim -g "$(slurp)" - | wl-copy
+bindsym Shift+Print exec grim - | wl-copy
+bindsym XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+# Application routing
+assign [app_id="app.zen_browser.zen"] $ws_web
+assign [app_id="code"] $ws_code
+assign [class="jetbrains-idea"] $ws_code
+assign [app_id="yazi"] $ws_files
+assign [app_id="lazygit"] $ws_git
+for_window [title="Picture-in-Picture"] floating enable, sticky enable
+for_window [title=".*Slack.*"] move container to workspace $ws_extra
+for_window [app_id="vicinae"] floating enable
+
+# Small system mode instead of a large set of global utility shortcuts.
+set $system System: [r]eload [l]ock [e]xit [Esc]cancel
+mode "$system" {
+    bindsym r reload; mode "default"
+    bindsym l exec swaylock -f -c 1a1b26; mode "default"
+    bindsym e exec swaynag -t warning -m "Exit Sway?" -B "Yes" "swaymsg exit"; mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $hyper+semicolon mode "$system"
+
+# Session services. Starting Vicinae from Sway gives it the correct Wayland
+# environment; its mise shim path provides Node for extensions.
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+exec mako
+exec waybar
+exec nm-applet --indicator
+exec lxpolkit
+exec sh -lc 'PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/usr/local/bin:/usr/bin" exec vicinae server'
+exec swayidle -w timeout 900 'swaylock -f -c 1a1b26' before-sleep 'swaylock -f -c 1a1b26'
+
+# UTM's display size varies with the host window. Uncomment only if the guest
+# UI is too small on a Retina display.
+# output * scale 1.5
